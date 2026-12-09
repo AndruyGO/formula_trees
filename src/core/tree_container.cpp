@@ -1,6 +1,6 @@
 #include "core/tree_container.hpp"
 
-TreeContainer::TreeContainer(std::shared_ptr<TreeNode> tree_root)
+TreeContainer::TreeContainer(NodePtr tree_root)
     : root(std::move(tree_root)) {
 
 }
@@ -12,23 +12,31 @@ ContainerTypes TreeContainer::GetType() const {
 }
 
 std::string TreeContainer::ToString() const {
-    std::vector<std::pair<std::shared_ptr<TreeNode>, bool>> stack; // ptr, is_last
-    /*
-    for(int i = this->root->children.size()-1; i >= 0; i--) {
-        stack.push_back({this->root->children[i], i==0});
-    }*/
-   stack.push_back({root, 1});
+    std::vector<std::pair<NodePtr, bool>> stack;
+    stack.push_back({root, 1});
     
     std::string result = "";
 
     while(!stack.empty()) {
-        std::pair<std::shared_ptr<TreeNode>, bool> top = stack.back();
+        std::pair<NodePtr, bool> top = stack.back();
         stack.pop_back();
-        for(int i = top.first->children.size()-1; i >= 0; i--) {
-            stack.push_back({top.first->children[i], i==(top.first->children.size()-1)});
+
+        if (top.first == nullptr) {
+            result += ")";
+            if (top.second == 0) {
+                result += ", ";
+            }
+            continue;
         }
+
         if(top.first->children.size() > 0) {
             result += top.first->name + "(";
+            
+            stack.push_back({nullptr, top.second});
+            
+            for(int i = top.first->children.size()-1; i >= 0; i--) {
+                stack.push_back({top.first->children[i], i==(top.first->children.size()-1)});
+            }
         } else {
             if(top.first->type == NodeType::Number) {
                 result += top.first->value.ToString();
@@ -37,8 +45,6 @@ std::string TreeContainer::ToString() const {
             }
             if(top.second == 0) {
                 result += ", ";
-            }else {
-                result += ")";
             }
         }
     }

@@ -7,10 +7,10 @@
 
 class TreeContainer : public FormulaContainer {
 private:
-    std::shared_ptr<TreeNode> root;
+    NodePtr root;
 
 public:
-    explicit TreeContainer(std::shared_ptr<TreeNode> tree_root);
+    explicit TreeContainer(NodePtr tree_root);
     TreeContainer();
     
     ~TreeContainer() override = default;
