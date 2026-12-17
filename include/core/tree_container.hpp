@@ -27,7 +27,7 @@ public:
     std::string ToString() const override;
     Rational Calculate(const std::map<std::string, Rational>& vars) const override;
     
-    const TreeNode* GetRoot() const { return root.get(); }
+    NodePtr GetRoot() const { return root; }
 };
 
 #endif
