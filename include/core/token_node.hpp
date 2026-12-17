@@ -18,6 +18,7 @@ struct TokenNode {
     std::string name;
     
     TokenNode(NodeType type, const std::string& str);
+    std::string ToString();
 };
 
 #endif

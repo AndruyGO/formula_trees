@@ -32,3 +32,11 @@ TokenNode::TokenNode(NodeType type, const std::string& str) : type(type) {
         name = str;
     }
 }
+
+std::string TokenNode::ToString() {
+    if(type == NodeType::Number) {
+        return value.ToString();
+    } else {
+        return name;
+    }
+}
