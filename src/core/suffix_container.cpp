@@ -13,7 +13,7 @@ ContainerTypes SuffixContainer::GetType() const {
 std::string SuffixContainer::ToString() const {
     std::string result = "";
     for(TokenNode node : expression) {
-        result += node.name + " ";
+        result += node.ToString() + " ";
     }
     result.resize(result.size()-1);
     return result;

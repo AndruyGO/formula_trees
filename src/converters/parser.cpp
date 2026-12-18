@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-namespace {
 
 // тип значений в стеке
 enum class ItemType { 
@@ -111,7 +110,6 @@ void CloseBracket(std::vector<Item>& stack, const std::string& formula) {
     stack.push_back({ItemType::Node, {}, result});
 }
 
-}
 
 // Основная функция парсера. Она принимает строку с формулой и возвращает готовое дерево TreeContainer
 TreeContainer ParseFormula(const std::string& str) {
