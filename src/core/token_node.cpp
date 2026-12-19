@@ -4,6 +4,10 @@
 
 TokenNode::TokenNode(NodeType type, const std::string& str) : type(type) {
     if (type == NodeType::Number) {
+        if(str == ""){
+            value = Rational(0, 1);
+            return;
+        }
         try {
             size_t slashPos = str.find('/');
             
