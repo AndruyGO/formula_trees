@@ -98,3 +98,9 @@ TreeContainer GroupLikeTerms(const TreeContainer& tree){
     return CreateNewTree(groups);
     
 };
+//tests
+//-(*(2, x), 4)   ->   +(*(2, x), -4)
+//*(+(1, x), -(7, y))   ->   *(+(1, x), -(7, y))
+//-(+(1, *(2, sin(x))), /(+(4, 5), -(6, 1)))   ->   +(1, +(*(2, sin(x)), *(-1, /(+(4, 5), -(6, 1)))))
+//+(+(+(1/2, 2), x), 4)   ->   +(13/2, x)
+//*(+(1, 2, 3), max(10, x, 1))   ->   *(+(1, 2, 3), max(10, x, 1))
