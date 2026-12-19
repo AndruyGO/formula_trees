@@ -15,6 +15,7 @@ static void CollectTerms(const NodePtr &node,int sign,std::vector<Term> &terms){
         }
 }
 static bool SameNodes(const NodePtr &main,const NodePtr &other){
+    if (!main || !other) return !main && !other;
     if (!(main->type == other->type and main->name == other->name and main->children.size() == other->children.size())) return false;
     if (main->type == NodeType::Number && main->value != other->value) return false;
     for (int i = 0;i<main->children.size();i++){
@@ -24,6 +25,7 @@ static bool SameNodes(const NodePtr &main,const NodePtr &other){
 }
 static NodePtr MakeTerm(const Group& g) {
     if (g.coef == Rational(0)) return nullptr;
+    if (!g.body) return std::make_shared<TreeNode>(NodeType::Number, g.coef.ToString());
     if (g.coef.IsOne()) return g.body;
     NodePtr coefNode = std::make_shared<TreeNode>(NodeType::Number, g.coef.ToString());
     return std::make_shared<TreeNode>(NodeType::Operation, "*",
@@ -54,41 +56,44 @@ TreeContainer GroupLikeTerms(const TreeContainer& tree){
     std::vector<Group> groups;
     CollectTerms(root,1,terms);
     for (const Term& t : terms) {
-    NodePtr body = t.node;
-    Rational coef(t.sign);
+        NodePtr body = t.node;
+        Rational coef(t.sign);
+        if (t.node->type == NodeType::Number) {
+            coef = Rational(t.sign) * t.node->value;   
+            body = nullptr;                            
+        }
+        else if (t.node->type == NodeType::Operation && t.node->children.size() == 2) {
+            const NodePtr& l = t.node->children[0];
+            const NodePtr& r = t.node->children[1];
 
-    if (t.node->type == NodeType::Operation && t.node->children.size() == 2) {
-        const NodePtr& l = t.node->children[0];
-        const NodePtr& r = t.node->children[1];
-
-        if (t.node->name == "*") {
-            if (l->type == NodeType::Number) {
-                coef = Rational(t.sign) * l->value;
-                body = r;
-            } else if (r->type == NodeType::Number) {
-                coef = Rational(t.sign) * r->value;
-                body = l;
-            }
-        } else if (t.node->name == "/") {
-            if (r->type == NodeType::Number && r->value.num != 0) {
-                long long n = r->value.num;
-                long long s = (n < 0) ? -t.sign : t.sign;
-                coef = Rational(s * r->value.den, n < 0 ? -n : n);
-                body = l;
+            if (t.node->name == "*") {
+                if (l->type == NodeType::Number) {
+                    coef = Rational(t.sign) * l->value;
+                    body = r;
+                } else if (r->type == NodeType::Number) {
+                    coef = Rational(t.sign) * r->value;
+                    body = l;
+                }
+            } else if (t.node->name == "/") {
+                if (r->type == NodeType::Number && r->value.num != 0) {
+                    long long n = r->value.num;
+                    long long s = (n < 0) ? -t.sign : t.sign;
+                    coef = Rational(s * r->value.den, n < 0 ? -n : n);
+                    body = l;
+                }
             }
         }
-    }
 
-    bool found = false;
-    for (Group& g : groups) {
-        if (SameNodes(g.body, body)) {
-            g.coef = Rational(g.coef.num * coef.den + coef.num * g.coef.den,
-                              g.coef.den * coef.den); 
-            found = true;
-            break;
+        bool found = false;
+        for (Group& g : groups) {
+            if (SameNodes(g.body, body)) {
+                g.coef = Rational(g.coef.num * coef.den + coef.num * g.coef.den,
+                                g.coef.den * coef.den); 
+                found = true;
+                break;
+            }
         }
-    }
-    if (!found) groups.push_back({body, coef});
+        if (!found) groups.push_back({body, coef});
 }
     return CreateNewTree(groups);
     
