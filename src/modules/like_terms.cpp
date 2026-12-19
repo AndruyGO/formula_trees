@@ -78,7 +78,8 @@ TreeContainer GroupLikeTerms(const TreeContainer& tree){
                 if (r->type == NodeType::Number && r->value.num != 0) {
                     long long n = r->value.num;
                     long long s = (n < 0) ? -t.sign : t.sign;
-                    coef = Rational(s * r->value.den, n < 0 ? -n : n);
+                    long long new_den = (n < 0) ? -n : n;
+                    coef = Rational(s * r->value.den, new_den);
                     body = l;
                 }
             }
