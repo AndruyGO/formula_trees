@@ -16,7 +16,7 @@ void tts_recursion(SuffixContainer& res, NodePtr& node) {
 
 }
 
-SuffixContainer tree_to_suffix(TreeContainer& tree) {
+SuffixContainer TreeToSuffix(TreeContainer& tree) {
     auto tmp = tree.GetRoot();
     SuffixContainer res = SuffixContainer({});
     tts_recursion(res, tmp);
@@ -36,7 +36,7 @@ void ttp_recursion(PrefixContainer& res, NodePtr& node) {
 
 }
 
-PrefixContainer tree_to_prefix(TreeContainer& tree) {
+PrefixContainer TreeToPrefix(TreeContainer& tree) {
     auto tmp = tree.GetRoot();
     PrefixContainer res = PrefixContainer({});
     ttp_recursion(res, tmp);
@@ -62,7 +62,7 @@ NodePtr stf_recursion(SuffixContainer& suff, int& idx) {
 
 }
 
-TreeContainer suffix_to_tree(SuffixContainer& suff) {
+TreeContainer SuffixToTree(SuffixContainer& suff) {
     int idx = suff.expression.size()-1;
     return TreeContainer(stf_recursion(suff, idx));
 
@@ -89,7 +89,7 @@ NodePtr ptf_recursion(PrefixContainer& pref, int& idx) {
 
 }
 
-TreeContainer prefix_to_tree(PrefixContainer& pref) {
+TreeContainer PrefixToTree(PrefixContainer& pref) {
     int idx = 0;
     return TreeContainer(ptf_recursion(pref, idx));
 

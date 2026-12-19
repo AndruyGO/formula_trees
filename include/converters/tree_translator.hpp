@@ -7,10 +7,10 @@
 #include "core/tree_container.hpp"
 
 
-SuffixContainer tree_to_suffix(TreeContainer& tree);
-TreeContainer suffix_to_tree(SuffixContainer& suff);
-PrefixContainer tree_to_prefix(TreeContainer& tree);
-TreeContainer prefix_to_tree(PrefixContainer& pref);
+SuffixContainer TreeToSuffix(TreeContainer& tree);
+TreeContainer SuffixToTree(SuffixContainer& suff);
+PrefixContainer TreeToPrefix(TreeContainer& tree);
+TreeContainer PrefixToTree(PrefixContainer& pref);
 
 
 #endif
