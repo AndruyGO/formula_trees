@@ -2,7 +2,6 @@
 
 #include <stdexcept>
 
-namespace {
 // Рекурсивно дописываем поддерево в общую строку в инфиксном порядке.
 void AppendNode(const NodePtr& node, std::string& result, bool useAssociativity,
                 bool parentIsMultiplication) {
@@ -52,7 +51,7 @@ void AppendNode(const NodePtr& node, std::string& result, bool useAssociativity,
     }
     throw std::invalid_argument("Неизвестный тип узла");
 }
-}
+
 
 std::string PrintTree(const TreeContainer& tree, bool useAssociativity) {
     std::string result;
