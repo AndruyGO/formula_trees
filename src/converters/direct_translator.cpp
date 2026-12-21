@@ -264,7 +264,7 @@ PrefixContainer FormulaToPrefix(const std::string& formula) {
     return PrefixContainer(ParseFormula(formula));
 }
 
-TreeContainer PostfixToFormula(const SuffixContainer& postfix) {
+TreeContainer SuffixToTree(const SuffixContainer& postfix) {
     const std::vector<TokenNode>& tokens = postfix.expression;
 
     if (tokens.empty()) {

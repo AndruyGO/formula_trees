@@ -10,6 +10,6 @@
 PrefixContainer FormulaToPrefix(const std::string& formula);
 
 
-TreeContainer PostfixToFormula(const SuffixContainer& postfix);
+TreeContainer SuffixToTree(const SuffixContainer& postfix);
 
 #endif
