@@ -18,7 +18,7 @@ static bool SameNodes(const NodePtr &main,const NodePtr &other){
     if (!main || !other) return !main && !other;
     if (!(main->type == other->type and main->name == other->name and main->children.size() == other->children.size())) return false;
     if (main->type == NodeType::Number && main->value != other->value) return false;
-    for (int i = 0;i<main->children.size();i++){
+    for (int i = 0;(size_t)i<main->children.size();i++){
         if (!SameNodes(main->children[i],other->children[i])) return false;
     }
     return true;
@@ -98,10 +98,4 @@ TreeContainer GroupLikeTerms(const TreeContainer& tree){
 }
     return CreateNewTree(groups);
     
-};
-//tests
-//-(*(2, x), 4)   ->   +(*(2, x), -4)
-//*(+(1, x), -(7, y))   ->   *(+(1, x), -(7, y))
-//-(+(1, *(2, sin(x))), /(+(4, 5), -(6, 1)))   ->   +(1, +(*(2, sin(x)), *(-1, /(+(4, 5), -(6, 1)))))
-//+(+(+(1/2, 2), x), 4)   ->   +(13/2, x)
-//*(+(1, 2, 3), max(10, x, 1))   ->   *(+(1, 2, 3), max(10, x, 1))
+}
