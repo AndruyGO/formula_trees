@@ -1,24 +1,76 @@
 #include "modules/simplifier.hpp"
 #include <string>
 #include <vector>
+#include <utility>
 
-bool Simplifier::isZero(const TokenNode& node) {
+bool isZero(const TokenNode& node) {
     return node.type == NodeType::Number && node.value.Sign() == 0;
 }
 
-bool Simplifier::isOne(const TokenNode& node) {
+bool isOne(const TokenNode& node) {
     return node.type == NodeType::Number && node.value.IsOne();
 }
 
-bool Simplifier::isZeroExpr(const std::vector<TokenNode>& expr) {
+bool isZeroExpr(const std::vector<TokenNode>& expr) {
     return expr.size() == 1 && isZero(expr[0]);
 }
 
-bool Simplifier::isOneExpr(const std::vector<TokenNode>& expr) {
+bool isOneExpr(const std::vector<TokenNode>& expr) {
     return expr.size() == 1 && isOne(expr[0]);
 }
 
-NodePtr Simplifier::SimplifyNode(NodePtr node) {
+std::pair<std::vector<TokenNode>, size_t> ParseExpr(const std::vector<TokenNode>& tokens, size_t pos) {
+    if (pos >= tokens.size()) {
+        return {{}, tokens.size()};
+    }
+
+    const TokenNode& token = tokens[pos];
+
+    if (token.type == NodeType::Number || token.type == NodeType::Variable) {
+        return {{token}, pos + 1};
+    }
+
+    if (token.type == NodeType::Function) {
+        auto [arg, nextPos] = ParseExpr(tokens, pos + 1);
+        if (arg.empty()) {
+            return {{}, tokens.size()};
+        }
+
+        arg.push_back(token);
+        return {arg, nextPos};
+    }
+
+    if (token.type == NodeType::Operation) {
+        auto [left, posAfterLeft] = ParseExpr(tokens, pos + 1);
+        if (left.empty()) {
+            return {{}, tokens.size()};
+        }
+        
+        auto [right, posAfterRight] = ParseExpr(tokens, posAfterLeft);
+        if (right.empty()) {
+            return {{}, tokens.size()};
+        }
+
+        std::vector<TokenNode> result;
+        if (token.name == "+" && isZeroExpr(left)) {
+            result = right;
+        } else if (token.name == "+" && isZeroExpr(right)) {
+            result = left;
+        } else if (token.name == "*" && isOneExpr(left)) {
+            result = right;
+        } else if (token.name == "*" && isOneExpr(right)) {
+            result = left;
+        } else {
+            result = left;
+            result.insert(result.end(), right.begin(), right.end());
+            result.push_back(token);
+        }
+        return {result, posAfterRight};
+    }
+    return {{}, tokens.size()};
+}
+
+NodePtr SimplifyNode(NodePtr node) {
     if (node == nullptr) {
         return nullptr;
     }
@@ -28,6 +80,7 @@ NodePtr Simplifier::SimplifyNode(NodePtr node) {
     }
 
     std::vector<NodePtr> newChildren;
+    newChildren.reserve(node->children.size());
     for (size_t i = 0; i < node->children.size(); ++i) {
         newChildren.push_back(SimplifyNode(node->children[i]));
     }
@@ -57,73 +110,15 @@ NodePtr Simplifier::SimplifyNode(NodePtr node) {
     return std::make_shared<TreeNode>(node->type, node->name, newChildren);
 }
 
-TreeContainer Simplifier::SimplifyTree(const TreeContainer& tree) {
+TreeContainer Simplify(const TreeContainer& tree) {
     NodePtr newRoot = SimplifyNode(tree.GetRoot());
     return TreeContainer(newRoot);
 }
 
-SuffixContainer Simplifier::SimplifySuffix(const SuffixContainer& suffix) {
-    std::vector<std::vector<TokenNode>> stack;
-    std::vector<TokenNode> tokens = suffix.expression;
-    for (size_t i = 0; i < tokens.size(); i++) {
-        TokenNode token = tokens[i];
-
-        if (token.type == NodeType::Number || token.type == NodeType::Variable) {
-            std::vector<TokenNode> expr;
-            expr.push_back(token);
-            stack.push_back(expr);
-        } else if (token.type == NodeType::Function) {
-            if (stack.size() < 1) {
-                return suffix;
-            }
-            std::vector<TokenNode> arg = stack.back();
-            stack.pop_back();
-            arg.push_back(token);
-            stack.push_back(arg);
-        } else {
-            if (stack.size() < 2) {
-                return suffix;
-            }
-            std::vector<TokenNode> right = stack.back();
-            stack.pop_back();
-            std::vector<TokenNode> left = stack.back();
-            stack.pop_back();
-
-            std::string op = token.name;
-            std::vector<TokenNode> result;
-
-            if (op == "+" && isZeroExpr(left)) {
-                result = right;
-            } else if (op == "+" && isZeroExpr(right)) {
-                result = left;
-            } else if (op == "*" && isOneExpr(left)) {
-                result = right;
-            } else if (op == "*" && isOneExpr(right)) {
-                result = left;
-            } else {
-                result = left;
-                for (size_t j = 0; j < right.size(); ++j) {
-                    result.push_back(right[j]);
-                }
-                result.push_back(token);
-            }
-            stack.push_back(result);
-        }
-    }
-
-    if (stack.size() != 1) {
+SuffixContainer SimplifySuffix(const SuffixContainer& suffix) {
+    auto [expr, pos] = ParseExpr(suffix.expression, 0);
+    if (pos != suffix.expression.size() || expr.empty()) {
         return suffix;
     }
-
-    return SuffixContainer(stack.back());
-}
-
-TreeContainer Simplify(const TreeContainer& tree) {
-    Simplifier simplifier;
-    return simplifier.SimplifyTree(tree);
-}
-
-SuffixContainer SimplifySuffix(const SuffixContainer& suffix) {
-    Simplifier simplifier;
-    return simplifier.SimplifySuffix(suffix);
+    return SuffixContainer(expr);
 }
