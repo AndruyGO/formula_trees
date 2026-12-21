@@ -12,6 +12,4 @@ PrefixContainer FormulaToPrefix(const std::string& formula);
 
 TreeContainer PostfixToFormula(const SuffixContainer& postfix);
 
-std::string PostfixToFormulaString(const SuffixContainer& postfix);
-
 #endif
