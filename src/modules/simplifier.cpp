@@ -2,8 +2,8 @@
 #include <string>
 #include <vector>
 
-bool Simplifier::isZero(const TokenNide& node) {
-    return node.type == NodeType::Number && node.value.Sigh() == 0;
+bool Simplifier::isZero(const TokenNode& node) {
+    return node.type == NodeType::Number && node.value.Sign() == 0;
 }
 
 bool Simplifier::isOne(const TokenNode& node) {
@@ -35,7 +35,7 @@ NodePtr Simplifier::SimplifyNode(NodePtr node) {
     if (node->type == NodeType::Operation && newChildren.size() == 2) {
         NodePtr left = newChildren[0];
         NodePtr right = newChildren[1];
-        std::strong op = node->name;
+        std::string op = node->name;
 
         if (op == "+") {
             if (isZero(*left)) {
@@ -51,10 +51,6 @@ NodePtr Simplifier::SimplifyNode(NodePtr node) {
             if (isOne(*right)) {
                 return left;
             }
-        } else if (op == "/" || op == "^") {
-            if (isOne(*right)) {
-                return left;
-            }
         }
     }
 
@@ -62,7 +58,7 @@ NodePtr Simplifier::SimplifyNode(NodePtr node) {
 }
 
 TreeContainer Simplifier::SimplifyTree(const TreeContainer& tree) {
-    NodePtr newRoot = SimplifyNode(tree.root);
+    NodePtr newRoot = SimplifyNode(tree.GetRoot());
     return TreeContainer(newRoot);
 }
 
@@ -100,13 +96,9 @@ SuffixContainer Simplifier::SimplifySuffix(const SuffixContainer& suffix) {
                 result = right;
             } else if (op == "+" && isZeroExpr(right)) {
                 result = left;
-            } else if (op == "-" && isZeroExpr(right)) {
-                result = left;
             } else if (op == "*" && isOneExpr(left)) {
                 result = right;
             } else if (op == "*" && isOneExpr(right)) {
-                result = left;
-            } else if (op == "/" || op == "^" && isOneExpr(right)) {
                 result = left;
             } else {
                 result = left;
